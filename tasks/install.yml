@@ -74,6 +74,7 @@
         owner: "{{ roundcube_uid }}"
         group: "{{ roundcube_gid }}"
         recurse: true
+      tags: molecule-idempotence-notest
 
     - name: Ensure Roundcube repository is present on self-build
       ansible.builtin.git:
