@@ -79,6 +79,7 @@
               {{ roundcube_container_network }}
           register: roundcube_network_deletion_result
           changed_when: roundcube_container_network in roundcube_network_deletion_result.stdout
+          failed_when: roundcube_network_deletion_result.rc != 0 and 'not found' not in roundcube_network_deletion_result.stderr
 
 - name: Check existence of Roundcube local SQLite database path
   ansible.builtin.stat:
