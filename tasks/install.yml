@@ -131,6 +131,9 @@
     mode: "0644"
   register: roundcube_systemd_service_result
 
+- name: Determine whether Roundcube container is stale
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+
 - name: Determine whether Roundcube needs a restart
   ansible.builtin.set_fact:
     roundcube_restart_necessary: >-
@@ -141,4 +144,5 @@
         or roundcube_network_creation_result_ansible_module.changed | default(false)
         or roundcube_network_creation_result_command.changed | default(false)
         or roundcube_systemd_service_result.changed | default(false)
+        or roundcube_container_stale | bool
       }}
