@@ -90,15 +90,13 @@
       register: roundcube_git_pull_results
 
     - name: Ensure Roundcube container image is built
-      ansible.builtin.shell:
-        chdir: "{{ roundcube_container_image_self_build_src_files_path }}/apache"
-        cmd: |
-          {{ devture_systemd_docker_base_host_command_docker }} build \
-          -t "{{ roundcube_container_image_self_build_name }}" \
-          -f Dockerfile \
-          .
+      community.docker.docker_image_build:
+        name: "{{ roundcube_container_image_self_build_name }}"
+        dockerfile: Dockerfile
+        path: "{{ roundcube_container_image_self_build_src_files_path }}/apache"
+        pull: true
+        rebuild: "{{ 'always' if roundcube_git_pull_results.changed | bool else 'never' }}"
       register: roundcube_container_image_build_result
-      changed_when: "'Successfully built' in roundcube_container_image_build_result.stdout or ('writing image' in roundcube_container_image_build_result.stderr and 'CACHED' not in roundcube_container_image_build_result.stderr)"
 
 - name: Run if 'host' network is not specified to be used
   when: roundcube_container_network != 'host'
