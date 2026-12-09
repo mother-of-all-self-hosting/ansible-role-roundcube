@@ -149,8 +149,7 @@ If you use the MASH playbook, the shortcut commands with the [`just` program](ht
 
 ### Upgrading from Roundcube 1.6.x to 1.7.x
 
-Roundcube 1.7 migrates the database schema on first start. No manual step is required — the
-container's entrypoint runs `bin/installto.sh` and `bin/initdb.sh --update` automatically.
+Roundcube 1.7 migrates the database schema on first start. No manual step is required — the container's entrypoint runs `bin/installto.sh` and `bin/initdb.sh --update` automatically.
 
 > [!WARNING]
 > **Back up your database before upgrading.** The migration renames the `session.changed` column to `session.expires_at`, which Roundcube 1.6.x cannot read, and Roundcube ships no down-migrations.
