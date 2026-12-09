@@ -153,14 +153,9 @@ Roundcube 1.7 migrates the database schema on first start. No manual step is req
 container's entrypoint runs `bin/installto.sh` and `bin/initdb.sh --update` automatically.
 
 > [!WARNING]
-> **Back up your database before upgrading.** The migration renames the `session.changed`
-> column to `session.expires_at`, which Roundcube 1.6.x cannot read, and Roundcube ships no
-> down-migrations.
+> **Back up your database before upgrading.** The migration renames the `session.changed` column to `session.expires_at`, which Roundcube 1.6.x cannot read, and Roundcube ships no down-migrations.
 >
-> Setting `roundcube_version` back to a 1.6.x value afterwards does **not** roll the
-> installation back: the persisted `/var/www/html` volume keeps the 1.7 code and
-> `installto.sh` refuses to downgrade. Going back requires wiping `roundcube_html_path`
-> **and** restoring the database from a backup.
+> Setting `roundcube_version` back to a 1.6.x value afterwards does **not** roll the installation back: the persisted `/var/www/html` volume keeps the 1.7 code and `installto.sh` refuses to downgrade. Going back requires wiping `roundcube_html_path` **and** restoring the database from a backup.
 
 ## Usage
 
