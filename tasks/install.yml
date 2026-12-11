@@ -22,7 +22,7 @@
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    mode: "0751" # This ensures to avoid "unable to check htaccess file, ensure it is readable and that '/var/www/html/' is executable" error
+    mode: "0755" # This ensures to avoid "unable to check htaccess file, ensure it is readable and that '/var/www/html/' is executable" error
     owner: "{{ roundcube_uid }}"
     group: "{{ roundcube_gid }}"
   with_items:
