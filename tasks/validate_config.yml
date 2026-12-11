@@ -36,6 +36,12 @@
     - roundcube_environment_variables_default_imap_host
     - roundcube_environment_variables_smtp_server
 
+- name: Fail if Roundcube architecture is not supported
+  ansible.builtin.fail:
+    msg: >-
+      Your configuration specifies a CPU architecture (`{{ roundcube_architecture }}`) which is not currently supported.
+  when: "roundcube_architecture not in ['amd64', 'arm32', 'arm64', 'i386']"
+
 - name: Fail if Roundcube database type invalid
   ansible.builtin.fail:
     msg: >-

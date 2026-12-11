@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: 2026 spatterlight
+# SPDX-FileCopyrightText: 2026 Suguru Hirahara
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+dependency:
+  name: galaxy
+  options:
+    requirements-file: requirements.yml
+    force: true
+driver:
+  name: docker
+platforms:
+  - name: roundcube-${MOLECULE_DISTRO:-ubuntu2604}-default
+    image: "geerlingguy/docker-${MOLECULE_DISTRO:-ubuntu2604}-ansible:latest"
+    command: ${MOLECULE_DOCKER_COMMAND:-""}
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      # Docker inside the instance stores images via containerd. Its storage
+      # cannot use overlay on top of the instance's own overlay filesystem, so a
+      # volume puts it on a real filesystem.
+      - /var/lib/containerd
+    # Remove volumes along with the instance, so that local runs do not leave
+    # gigabytes behind.
+    keep_volumes: false
+    cgroupns_mode: host
+    privileged: true
+    pre_build_image: true
+provisioner:
+  name: ansible
+  playbooks:
+    prepare: ../default/prepare.yml
+    converge: ../default/converge.yml
+    side_effect: ../default/side_effect.yml
+  config_options:
+    defaults:
+      callback_result_format: yaml
+  inventory:
+    group_vars:
+      all:
+        # Helper variables
+        roundcube_debug_service_enabled: false
+        roundcube_restarts_check_enabled: true
+
+        # Variables for Roundcube
+        roundcube_uid: www-data
+        roundcube_gid: www-data
+        roundcube_hostname: localhost
+        roundcube_container_labels_traefik_enabled: false
+        roundcube_container_http_host_bind_port: 8000
+        # Molecule's side-effect and verify plays run outside the role and so do
+        # not see its defaults. These two are restated here because both plays
+        # need to name the container and the network that the role creates.
+        roundcube_container_network: roundcube
+
+        # A throwaway mail server that the tests log into through Roundcube. It
+        # runs on the role's own container network, so Roundcube reaches it by
+        # container name through Docker's embedded DNS. Plaintext IMAP/SMTP on
+        # purpose: the helper's TLS ports present a self-signed certificate that
+        # Roundcube would rightly refuse.
+        roundcube_molecule_imap_helper_image: docker.io/greenmail/standalone:2.1.7
+        roundcube_molecule_imap_helper_container_name: roundcube-molecule-default-imap
+        roundcube_molecule_imap_helper_imap_port: 3143
+        roundcube_molecule_imap_helper_smtp_port: 3025
+        roundcube_molecule_imap_helper_username: molecule
+        roundcube_molecule_imap_helper_password: molecule-password
+
+        roundcube_environment_variables_default_imap_host: "{{ roundcube_molecule_imap_helper_container_name }}"
+        roundcube_environment_variables_default_imap_port: "{{ roundcube_molecule_imap_helper_imap_port }}"
+        roundcube_environment_variables_smtp_server: "{{ roundcube_molecule_imap_helper_container_name }}"
+        roundcube_environment_variables_smtp_port: "{{ roundcube_molecule_imap_helper_smtp_port }}"
+        roundcube_database_type: sqlite
+  env:
+    # Workaround for https://github.com/ansible/molecule/issues/4391
+    ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/..:/.ansible/roles:/usr/share/ansible/roles:/etc/ansible/roles:~/.ansible/roles
+scenario:
+  # See: https://docs.ansible.com/projects/molecule/configuration/?h=test_sequence#scenario
+  test_sequence:
+    - dependency
+    - cleanup
+    - destroy
+    - syntax
+    - create
+    - prepare
+    - converge
+    # Disable idempotence test for now due to /roundcube/html being changed every time
+    # - idempotence
+    - side_effect
+    - verify
+    - cleanup
+    - destroy
+verifier:
+  name: ansible

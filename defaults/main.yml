@@ -25,6 +25,8 @@ roundcube_tmp_path: "{{ roundcube_base_path }}/tmp"
 # renovate: datasource=docker depName=roundcube/roundcubemail versioning=semver
 roundcube_version: 1.7.7
 
+roundcube_architecture: amd64
+
 # The image variant to use.  We choose the 'apache' variant because
 # 'fpm' and 'fpm-alpine' can introduce security concerns if the user
 # chooses to publish the container port.

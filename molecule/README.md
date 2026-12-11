@@ -65,6 +65,10 @@ Tests a standard Roundcube installation.
 
 Tests a standard Roundcube installation with self-building the container image.
 
+### `default-stale-container`
+
+Tests that Roundcube is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
+
 ### `mariadb`
 
 Tests a standard Roundcube installation with the MariaDB database.
