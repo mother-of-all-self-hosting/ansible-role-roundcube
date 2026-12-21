@@ -25,6 +25,8 @@
     - { "old": "roundcube_upload_max_filesize", "new": "roundcube_environment_variables_upload_max_filesize" }
     - { "old": "roundcube_aspell_dicts", "new": "roundcube_environment_variables_aspell_dicts" }
     - { "old": "roundcube_container_image_force_pull", "new": "<removed> (the new community.docker.docker_image_pull module handles this natively)" }
+    - { "old": "roundcube_http_header_xss_protection", "new": "<removed> (deprecated; use roundcube_http_header_content_security_policy instead)" }
+    - { "old": "roundcube_floc_optout_enabled", "new": "<removed> (FLoC opt-out setting is obsolete)" }
 
 - name: Fail if required Roundcube settings not defined
   ansible.builtin.fail:
